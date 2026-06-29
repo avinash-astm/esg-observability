@@ -109,3 +109,16 @@ def simulate_governance_metrics():
         'data_localisation_pct': data_localisation_pct,
         'upcoming_filing_deadline_seconds': deadlines
     }
+
+def simulate_environmental_metrics():
+    o2_level = round(min(max(random.gauss(20.9, 0.3), 19.5), 21.5), 2)
+    wind_speed = round(min(max(random.gauss(12.0, 4.0), 0.0), 35.0), 2)
+    water_recycling_rate = round(min(max(random.gauss(72.0, 8.0), 40.0), 95.0), 2)
+    battery_storage_level = round(min(max(random.gauss(85.0, 10.0), 20.0), 100.0), 2)
+
+    return {
+        'o2_level': o2_level,
+        'wind_speed': wind_speed,
+        'water_recycling_rate': water_recycling_rate,
+        'battery_storage_level': battery_storage_level
+    }
