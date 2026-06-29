@@ -4,6 +4,7 @@ from sensors.simulator import (
     simulate_water_stewardship_metrics,
     simulate_grid_carbon_metrics,
     simulate_governance_metrics,
+    simulate_environmental_metrics,
 )
 
 
@@ -36,3 +37,6 @@ def collect_grid_carbon_metrics():
 
 def collect_governance_metrics():
     return simulate_governance_metrics()
+
+def collect_environmental_metrics():
+    return simulate_environmental_metrics()

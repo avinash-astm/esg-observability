@@ -10,6 +10,7 @@ from collector.metrics import (
     collect_water_stewardship_metrics,
     collect_grid_carbon_metrics,
     collect_governance_metrics,
+    collect_environmental_metrics,
 )
 import time
 import sys
@@ -74,7 +75,7 @@ def main():
         )
         worker_hours_wbgt_above_32_gauge = meter.create_gauge(
             "worker_hours_wbgt_above_32",
-            description="Worker hours above 32°C WBGT",
+            description="Worker hours above 32C WBGT",
         )
         data_localisation_pct_gauge = meter.create_gauge(
             "data_localisation_pct",
@@ -83,6 +84,22 @@ def main():
         upcoming_filing_deadline_seconds_gauge = meter.create_gauge(
             "upcoming_filing_deadline_seconds",
             description="Seconds until upcoming regulatory filing deadlines",
+        )
+        o2_level_gauge = meter.create_gauge(
+            "o2_level",
+            description="Oxygen level in percentage"
+        )
+        wind_speed_gauge = meter.create_gauge(
+            "wind_speed",
+            description="Ambient wind speed in km/h"
+        )
+        water_recycling_rate_gauge = meter.create_gauge(
+            "water_recycling_rate",
+            description="Water recycling rate in percentage"
+        )
+        battery_storage_level_gauge = meter.create_gauge(
+            "battery_storage_level",
+            description="Battery storage level in percentage"
         )
 
         while True:
@@ -95,6 +112,7 @@ def main():
                 water_metrics = collect_water_stewardship_metrics()
                 carbon_metrics = collect_grid_carbon_metrics()
                 governance_metrics = collect_governance_metrics()
+                environmental_metrics = collect_environmental_metrics()
 
                 temperature_gauge.set(temperature)
                 humidity_gauge.set(humidity)
@@ -146,11 +164,19 @@ def main():
                         {'regulator': regulator},
                     )
 
+                o2_level_gauge.set(environmental_metrics['o2_level'])
+                wind_speed_gauge.set(environmental_metrics['wind_speed'])
+                water_recycling_rate_gauge.set(environmental_metrics['water_recycling_rate'])
+                battery_storage_level_gauge.set(environmental_metrics['battery_storage_level'])
+
                 print(
                     f"Collected: Temp={temperature:.2f}C, Hum={humidity:.2f}%, Press={pressure:.2f}hPa, "
                     f"PUE={monsoon_metrics['pue']:.3f}, season={monsoon_metrics['season']}, "
                     f"WUE_evap={water_metrics['evaporative_wue']:.3f}, RE={carbon_metrics['re_fraction']:.3f}, "
-                    f"BRSR={governance_metrics['brsr_core_kpi_completeness_ratio']:.3f}"
+                    f"BRSR={governance_metrics['brsr_core_kpi_completeness_ratio']:.3f}, "
+                    f"O2={environmental_metrics['o2_level']:.2f}%, Wind={environmental_metrics['wind_speed']:.2f}km/h, "
+                    f"Recycling={environmental_metrics['water_recycling_rate']:.2f}%, "
+                    f"Battery={environmental_metrics['battery_storage_level']:.2f}%"
                 )
 
             except Exception as e:
